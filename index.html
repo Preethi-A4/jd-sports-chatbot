@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JD Sports Next-Gen AI Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 3D Background Elements */
+        .bg-3d {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 118, 117, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(255, 177, 153, 0.3) 0%, transparent 50%);
+            animation: bgShift 15s ease-in-out infinite;
+        }
+
+        @keyframes bgShift {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            33% { transform: rotate(1deg) scale(1.02); }
+            66% { transform: rotate(-1deg) scale(0.98); }
+        }
+
+        /* Multi-page container */
+        .app-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateX(100px);
+        }
+
+        .page.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+
+        .page.prev {
+            transform: translateX(-100px);
+        }
+
+        /* Navigation Bar */
+        .nav-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-item {
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-item:hover::before {
+            left: 100%;
+        }
+
+        /* Page Specific Styles */
+        .page-content {
+            padding: 100px 30px 30px;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        /* HOME PAGE */
+        .hero-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 60vh;
+            gap: 50px;
+        }
+
+        .hero-content {
+            flex: 1;
+            color: white;
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff, #a8edea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            from { filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.3)); }
+            to { filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.6)); }
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 50px;
+        }
+
+        .cta-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-primary {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .cta-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-visual {
+            flex: 1;
+            position: relative;
+        }
+
+        .floating-elements {
+            position: relative;
+            height: 400px;
+        }
+
+        .floating-card {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            animation: floatCard 6s ease-in-out infinite;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .floating-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .card-1 { top: 50px; left: 50px; animation-delay: 0s; }
+        .card-2 { top: 150px; right: 80px; animation-delay: 2s; }
+        .card-3 { bottom: 100px; left: 100px; animation-delay: 4s; }
+
+        @keyframes floatCard {
+            0%, 100% { transform: translateY(0px) rotateX(0deg); }
+            50% { transform: translateY(-20px) rotateX(5deg); }
+        }
+
+        /* CHAT PAGE */
+        .chat-interface {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+            height: calc(100vh - 130px);
+        }
+
+        .main-chat {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .ai-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            background: #4CAF50;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding-right: 15px;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 20px;
+            border-radius: 25px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .user-message .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 8px;
+        }
+
+        .bot-message .message-content {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            border-bottom-left-radius: 8px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin: 0 15px;
+        }
+
+        .user-avatar {
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            order: 2;
+        }
+
+        .bot-avatar {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+        }
+
+        .input-area {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .chat-input {
+            width: 100%;
+            padding: 20px 60px 20px 25px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input:focus {
+            border-color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .input-actions {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 5px;
+        }
+
+        .action-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+        }
+
+        /* AI Features Sidebar */
+        .ai-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .feature-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .feature-panel:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-5px);
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #4CAF50;
+        }
+
+        /* AR/VR TRY-ON PAGE */
+        .ar-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            height: calc(100vh - 130px);
+        }
+
+        .ar-viewer {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 25px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ar-placeholder {
+            color: white;
+            text-align: center;
+            font-size: 24px;
+        }
+
+        .ar-controls {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 40px;
+            color: white;
+        }
+
+        .product-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .product-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .product-item:hover, .product-item.selected {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #4CAF50;
+            transform: translateY(-5px);
+        }
+
+        .product-emoji {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        /* ANALYTICS PAGE */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+
+        .metric-label {
+            font-size: 16px;
+            opacity: 0.8;
+        }
+
+        .metric-change {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+
+        .chart-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* VOICE AI PAGE */
+        .voice-interface {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: calc(100vh - 130px);
+            text-align: center;
+            color: white;
+        }
+
+        .voice-visualizer {
+            width: 300px;
+            height: 300px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            position: relative;
+            margin: 40px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .voice-btn-main {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            border: none;
+            color: white;
+            font-size: 60px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .voice-btn-main:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 50px rgba(76, 175, 80, 0.5);
+        }
+
+        .voice-btn-main.active {
+            animation: voicePulse 2s infinite;
+        }
+
+        @keyframes voicePulse {
+            0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7); }
+            70% { box-shadow: 0 0 0 30px rgba(76, 175, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+        }
+
+        .voice-waves {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+        }
+
+        .wave {
+            position: absolute;
+            border: 2px solid rgba(76, 175, 80, 0.3);
+            border-radius: 50%;
+            animation: waveExpand 3s infinite;
+        }
+
+        .wave:nth-child(2) { animation-delay: 1s; }
+        .wave:nth-child(3) { animation-delay: 2s; }
+
+        @keyframes waveExpand {
+            0% {
+                width: 150px;
+                height: 150px;
+                opacity: 1;
+            }
+            100% {
+                width: 300px;
+                height: 300px;
+                opacity: 0;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-section {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .chat-interface {
+                grid-template-columns: 1fr;
+            }
+            
+            .ar-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-menu {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-3d"></div>
+    
+    <!-- Navigation Bar -->
+    <nav class="nav-bar">
+        <div class="logo">
+            🚀 JD Sports AI
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item active" onclick="showPage('home')">🏠 Home</div>
+            <div class="nav-item" onclick="showPage('chat')">💬 AI Chat</div>
+            <div class="nav-item" onclick="showPage('ar-tryout')">👓 AR Try-On</div>
+            <div class="nav-item" onclick="showPage('voice')">🎤 Voice AI</div>
+            <div class="nav-item" onclick="showPage('analytics')">📊 Analytics</div>
+        </div>
+    </nav>
+
+    <div class="app-container">
+        <!-- HOME PAGE -->
+        <div class="page active" id="home">
+            <div class="page-content">
+                <div class="hero-section">
+                    <div class="hero-content">
+                        <h1 class="hero-title">Next-Gen AI Platform</h1>
+                        <p class="hero-subtitle">Experience the future of customer engagement with revolutionary AI technology</p>
+                        <div class="cta-buttons">
+                            <button class="cta-btn cta-primary" onclick="showPage('chat')">Start AI Chat 🤖</button>
+                            <button class="cta-btn cta-secondary" onclick="showPage('ar-tryout')">Try AR Experience 👓</button>
+                        </div>
+                    </div>
+                    <div class="hero-visual">
+                        <div class="floating-elements">
+                            <div class="floating-card card-1">
+                                <div style="font-size: 24px; margin-bottom: 10px;">🤖</div>
+                                <div><strong>AI Powered</strong></div>
+                                <div>Smart recommendations</div>
+                            </div>
+                            <div class="floating-card card-2">
+                                <div style="font-size: 24px; margin-bottom: 10px;">👓</div>
+                                <div><strong>AR Try-On</strong></div>
+                                <div>Virtual fitting room</div>
+                            </div>
+                            <div class="floating-card card-3">
+                                <div style="font-size: 24px; margin-bottom: 10px;">🎤</div>
+                                <div><strong>Voice AI</strong></div>
+                                <div>Natural conversations</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAT PAGE -->
+        <div class="page" id="chat">
+            <div class="page-content">
+                <div class="chat-interface">
+                    <div class="main-chat">
+                        <div class="chat-header">
+                            <div class="ai-status">
+                                <div class="status-indicator"></div>
+                                <span>AI Assistant Online</span>
+                            </div>
+                            <div style="color: white;">🧠 Neural Processing Active</div>
+                        </div>
+                        <div class="chat-messages" id="chatMessages">
+                            <!-- Messages will be added here -->
+                        </div>
+                        <div class="input-area">
+                            <div class="input-wrapper">
+                                <input type="text" class="chat-input" id="messageInput" placeholder="Ask me anything about JD Sports products...">
+                                <div class="input-actions">
+                                    <button class="action-btn" onclick="toggleVoice()" title="Voice Input">🎤</button>
+                                    <button class="action-btn" onclick="attachFile()" title="Attach Image">📎</button>
+                                    <button class="action-btn send-btn" onclick="sendMessage()" title="Send">📤</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ai-sidebar">
+                        <div class="feature-panel">
+                            <div class="panel-title">🎯 Smart Features</div>
+                            <div onclick="triggerFeature('recommend')" style="cursor: pointer; margin: 10px 0;">• Product Recommendations</div>
+                            <div onclick="triggerFeature('size')" style="cursor: pointer; margin: 10px 0;">• Size Prediction</div>
+                            <div onclick="triggerFeature('style')" style="cursor: pointer; margin: 10px 0;">• Style Matching</div>
+                        </div>
+                        <div class="feature-panel">
+                            <div class="panel-title">📊 Live Stats</div>
+                            <div>Response Time: <span id="responseTime">0.8s</span></div>
+                            <div>Accuracy: <span id="accuracy">97.3%</span></div>
+                            <div>Satisfaction: <span id="satisfaction">96.8%</span></div>
+                        </div>
+                        <div class="feature-panel">
+                            <div class="panel-title">🚀 Quick Actions</div>
+                            <div onclick="quickAction('trending')" style="cursor: pointer; margin: 10px 0;">🔥 Show Trending</div>
+                            <div onclick="quickAction('deals')" style="cursor: pointer; margin: 10px 0;">💰 Best Deals</div>
+                            <div onclick="quickAction('new')" style="cursor: pointer; margin: 10px 0;">✨ New Arrivals</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AR TRY-ON PAGE -->
+        <div class="page" id="ar-tryout">
+            <div class="page-content">
+                <div class="ar-container">
+                    <div class="ar-viewer">
+                        <div class="ar-placeholder" id="arViewer">
+                            <div style="font-size: 80px; margin-bottom: 20px;">👓</div>
+                            <div>AR Try-On Experience</div>
+                            <div style="font-size: 16px; opacity: 0.7; margin-top: 10px;">Select a product to start virtual try-on</div>
+                        </div>
+                    </div>
+                    <div class="ar-controls">
+                        <h2 style="margin-bottom: 30px;">Virtual Try-On Studio</h2>
+                        <div class="product-selector">
+                            <div class="product-item" onclick="selectProduct('sneakers')">
+                                <div class="product-emoji">👟</div>
+                                <div>Sneakers</div>
+                            </div>
+                            <div class="product-item" onclick="selectProduct('clothing')">
+                                <div class="product-emoji">👕</div>
+                                <div>Clothing</div>
+                            </div>
+                            <div class="product-item" onclick="selectProduct('accessories')">
+                                <div class="product-emoji">🎽</div>
+                                <div>Accessories</div>
+                            </div>
+                            <div class="product-item" onclick="selectProduct('bags')">
+                                <div class="product-emoji">🎒</div>
+                                <div>Bags</div>
+                            </div>
+                        </div>
+                        <button class="cta-btn cta-primary" style="width: 100%; margin-top: 20px;" onclick="startAR()">Start AR Experience 🚀</button>
+                        <div style="margin-top: 30px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 15px;">
+                            <h3 style="margin-bottom: 15px;">🎯 AI-Powered Features</h3>
+                            <div>• Real-time size recommendations</div>
+                            <div>• Color matching suggestions</div>
+                            <div>• Style compatibility analysis</div>
+                            <div>• Social sharing integration</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VOICE AI PAGE -->
+        <div class="page" id="voice">
+            <div class="page-content">
+                <div class="voice-interface">
+                    <h1 style="font-size: 3rem; margin-bottom: 20px;">Voice AI Assistant</h1>
+                    <p style="font-size: 1.2rem; opacity: 0.8; margin-bottom: 40px;">Speak naturally - I understand multiple languages and accents</p>
+                    
+                    <div class="voice-visualizer">
+                        <div class="voice-waves" id="voiceWaves">
+                            <div class="wave"></div>
+                            <div class="wave"></div>
+                            <div class="wave"></div>
+                        </div>
+                        <button class="voice-btn-main" id="voiceMainBtn" onclick="toggleVoiceMain()">🎤</button>
+                    </div>
+
+                    <div id="voiceStatus" style="font-size: 1.5rem; margin: 20px 0;">Tap the microphone to start speaking</div>
+                    <div id="voiceTranscript" style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 15px; margin: 20px 0; min-height: 60px; width: 100%; max-width: 600px;">Transcript will appear here...</div>
+                    
+                    <div style="display: flex; gap: 20px; margin-top: 30px;">
+                        <button class="cta-btn cta-secondary" onclick="switchLanguage()">🌍 Switch Language</button>
